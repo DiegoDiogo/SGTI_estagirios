@@ -34,7 +34,7 @@ class StoreAtivoRequest extends FormRequest
             'categoria' => 'required|in:hardware,software,periferico,rede',
             'marca' => 'required|string|max:50',
             'modelo' => 'required|string|max:100',
-            'numero_serie' => 'required|string|max:50|unique:ativos',
+            'numero_serie' => 'required|string|max:50',
             'situacao' => 'nullable|in:disponivel,emprestado,manutencao,descartado',
             'localizacao' => 'nullable|string|max:100',
             'data_aquisicao' => 'nullable|date|before_or_equal:today',

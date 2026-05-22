@@ -2,7 +2,7 @@
 
 namespace App\Events\Ativo;
 
-use App\Models\ativo;
+use App\Models\Ativo;
 use Illuminate\Broadcasting\Channel;
 use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Broadcasting\PresenceChannel;
@@ -18,7 +18,7 @@ class AtivoCreated
     /**
      * Create a new event instance.
      */
-    public function __construct(public ativo $ativo)
+    public function __construct(public Ativo $ativo)
     {
         //
     }

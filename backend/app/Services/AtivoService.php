@@ -182,7 +182,12 @@ class AtivoService
         return $ativo;
     }
 
-    public function emprestar(int $id): void {}
+    public function emprestar(int $id) {
+        $ativo = $this->repository->find($id);
+
+        print_r($ativo);die;
+    }
+
 
     public function devolver(int $id): void {}
 

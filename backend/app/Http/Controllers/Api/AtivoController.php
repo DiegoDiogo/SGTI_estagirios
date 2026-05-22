@@ -11,13 +11,15 @@ use App\DTOs\Ativo\UpdateAtivoDTO;
 use App\DTOs\Ativo\AtivoFiltersDTO;
 use App\Jobs\Ativo\ProcessAtivoImport;
 use App\Services\AtivoService;
-use App\Models\Ativo;
+use App\Traits\ApiResponseTrait;
 use App\Models\LogVisualizacao;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class AtivoController extends Controller
 {
+    use ApiResponseTrait;
+
     public function __construct(
         private AtivoService $ativoService
     ) {}
@@ -63,16 +65,18 @@ class AtivoController extends Controller
      */
     public function store(StoreAtivoRequest $request)
     {
-        // Converter Request para DTO
-        $dto = AtivoDTO::fromRequest($request);
+        try {
+            $dto = AtivoDTO::fromRequest($request);
+            $ativo = $this->ativoService->criar($dto, $request->user());
 
-        // Criar ativo via Service
-        $ativo = $this->ativoService->criar($dto, $request->user());
-
-        // Retornar como Resource com status 201
-        return (new AtivoResource($ativo))
-            ->response()
-            ->setStatusCode(201);
+            return $this->success(
+                new AtivoResource($ativo),
+                "Ativo {$ativo->numero_serie} criado com sucesso!",
+                201
+            );
+        } catch (\Exception $e) {
+            return $this->error($e->getMessage(), 422);
+        }
     }
 
     /**
@@ -114,43 +118,6 @@ class AtivoController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Ativo restaurado com sucesso',
-            'data' => new AtivoResource($ativo)
-        ]);
-    }
-
-    /**
-     * Emprestar ativo
-     */
-    public function emprestar(Request $request, int $id)
-    {
-        $request->validate([
-            'usuario_id' => 'required|exists:usuarios,id',
-            'data_prevista_devolucao' => 'nullable|date|after:today'
-        ]);
-
-        $emprestimo = $this->ativoService->emprestar(
-            $id,
-            $request->usuario_id,
-            $request->data_prevista_devolucao
-        );
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Ativo emprestado com sucesso',
-            'data' => $emprestimo
-        ]);
-    }
-
-    /**
-     * Devolver ativo
-     */
-    public function devolver(int $id)
-    {
-        $ativo = $this->ativoService->devolver($id);
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Ativo devolvido com sucesso',
             'data' => new AtivoResource($ativo)
         ]);
     }

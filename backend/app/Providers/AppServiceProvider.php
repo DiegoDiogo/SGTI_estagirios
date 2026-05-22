@@ -2,7 +2,7 @@
 
 namespace App\Providers;
 
-use App\Models\ativo;
+use App\Models\Ativo;
 use App\Observers\AtivoObserver;
 use App\Repositories\AtivoRepository;
 use App\Repositories\Contracts\AtivoRepositoryInterface;

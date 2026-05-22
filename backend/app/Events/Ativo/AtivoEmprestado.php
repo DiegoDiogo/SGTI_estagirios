@@ -2,7 +2,7 @@
 
 namespace App\Events\Ativo;
 
-use App\Models\ativo;
+use App\Models\Ativo;
 use App\Models\Emprestimo;
 use App\Models\User;
 use Illuminate\Broadcasting\Channel;
@@ -21,7 +21,7 @@ class AtivoEmprestado
      * Create a new event instance.
      */
     public function __construct(
-        public ativo $ativo,
+        public Ativo $ativo,
         public User $usuario,
         public Emprestimo $emprestimo
     ) {}

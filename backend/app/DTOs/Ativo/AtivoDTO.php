@@ -18,7 +18,7 @@ class AtivoDTO
         public readonly ?Carbon $dataAquisicao = null,
         public readonly ?Carbon $garantiaAte = null,
         public readonly ?string $observacoes = null,
-        public readonly ?Carbon $createdBy = null,
+        public readonly ?int $createdBy = null,
     ) {}
 
     /**
@@ -34,8 +34,8 @@ class AtivoDTO
             numeroSerie: $request->numero_serie,
             situacao: $request->situacao ?? 'disponivel',
             localizacao: $request->localizacao,
-            dataAquisicao: $request->data_aquisicao ? Carbon::parse($request->data_aquisicao) : null,
-            garantiaAte: $request->garantia_ate ? Carbon::parse($request->garantia_ate) : null,
+            dataAquisicao: $request->data_aquisicao ?Carbon::parse($request->data_aquisicao) : null,
+            garantiaAte: $request->garantia_ate ?Carbon::parse($request->garantia_ate) : null,
             observacoes: $request->observacoes,
             createdBy: Auth::id(),
         );
@@ -53,8 +53,8 @@ class AtivoDTO
             numeroSerie: $data['numero_serie'],
             situacao: $data['situacao'] ?? 'disponivel',
             localizacao: $data['localizacao'] ?? null,
-            dataAquisicao: isset($data['data_aquisicao']) ? Carbon::parse($data['data_aquisicao']) : null,
-            garantiaAte: isset($data['garantia_ate']) ? Carbon::parse($data['garantia_ate']) : null,
+            dataAquisicao: isset($data['data_aquisicao']) ?Carbon::parse($data['data_aquisicao']) : null,
+            garantiaAte: isset($data['garantia_ate']) ?Carbon::parse($data['garantia_ate']) : null,
             observacoes: $data['observacoes'] ?? null,
             createdBy: $data['created_by'] ?? null,
         );
@@ -78,40 +78,5 @@ class AtivoDTO
             'created_by' => $this->createdBy,
         ];
     }
-
-    /**
-     * Verificar se o ativo está na garantia
-     */
-    public function estaNaGarantia(): bool
-    {
-        if (!$this->garantiaAte) {
-            return false;
-        }
-
-        return Carbon::now()->lessThanOrEqualTo($this->garantiaAte);
-    }
-
-    /**
-     * Verificar se a data de aquisição é válida
-     */
-    public function isDataAquisicaoValida(): bool
-    {
-        if (!$this->dataAquisicao) {
-            return true; // É opcional
-        }
-
-        return $this->dataAquisicao->lessThanOrEqualTo(Carbon::now());
-    }
-
-    /**
-     * Obter idade do ativo em dias (se tiver data de aquisição)
-     */
-    public function getIdadeEmDias(): ?int
-    {
-        if (!$this->dataAquisicao) {
-            return null;
-        }
-
-        return $this->dataAquisicao->diffInDays(Carbon::now());
-    }
+   
 }

@@ -147,6 +147,17 @@ return new class extends Migration
         // ==============================================
         // Esta tabela é criada pelo pacote Spatie
         // Comando: php artisan vendor:publish --provider="Spatie\Activitylog\ActivitylogServiceProvider" --tag="migrations"
+        // ==============================================
+        // 10. Tabela: Sessions
+        // ==============================================
+        Schema::create('sessions', function (Blueprint $table) {
+            $table->string('id')->primary();
+            $table->foreignId('user_id')->nullable()->index();
+            $table->string('ip_address', 45)->nullable();
+            $table->text('user_agent')->nullable();
+            $table->longText('payload');
+            $table->integer('last_activity')->index();
+        });
     }
 
     public function down(): void
@@ -159,5 +170,6 @@ return new class extends Migration
         Schema::dropIfExists('emprestimos');
         Schema::dropIfExists('ativos');
         Schema::dropIfExists('usuarios');
+        Schema::dropIfExists('sessions');
     }
 };

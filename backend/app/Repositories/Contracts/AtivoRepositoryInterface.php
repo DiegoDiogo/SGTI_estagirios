@@ -3,6 +3,7 @@
 namespace App\Repositories\Contracts;
 
 use App\Models\Ativo;
+use App\Models\Emprestimo;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 
@@ -10,7 +11,7 @@ interface AtivoRepositoryInterface
 {
     // Buscas básicas
     public function find(int $id): ?Ativo;
-    public function findWithTrashed(int $id): ?Ativo;  // ← ADICIONAR
+    public function findWithTrashed(int $id): ?Ativo;
     public function findByNumeroSerie(string $numeroSerie): ?Ativo;
 
     // Listagens
@@ -33,7 +34,7 @@ interface AtivoRepositoryInterface
     public function create(array $data): Ativo;
     public function update(Ativo $ativo, array $data): bool;
     public function delete(Ativo $ativo): bool;
-    public function restore(Ativo $ativo): bool;  // ✅ Correto
+    public function restore(Ativo $ativo): bool;
 
     // Estatísticas
     public function count(): int;
@@ -42,4 +43,14 @@ interface AtivoRepositoryInterface
 
     // Validações
     public function numeroSerieExiste(string $numeroSerie, ?int $ignoreId = null): bool;
+
+    // Métodos para empréstimo
+    public function updateSituacao(Ativo $ativo, string $situacao): bool;
+    public function createEmprestimo(array $data): Emprestimo;
+    public function findEmprestimoAtivo(int $ativoId): ?Emprestimo;
+    public function updateEmprestimo(Emprestimo $emprestimo, array $data): bool;
+    public function getEmprestimosAtivosDoUsuario(int $usuarioId): Collection;
+    public function getHistoricoEmprestimos(int $ativoId): Collection;
+    public function getEmprestimosAtrasados(): Collection;
+    public function marcarEmprestimoComoAtrasado(Emprestimo $emprestimo): bool;
 }

@@ -16,8 +16,6 @@ Route::post('/login', [AuthController::class, 'login']);
 Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
 Route::post('/reset-password', [AuthController::class, 'resetPassword']);
 
-Route::apiResource('ativos', AtivoController::class);
-
 Route::middleware(['auth:sanctum'])->group(function () {
     
     Route::post('/logout', [AuthController::class, 'logout']);
@@ -25,8 +23,10 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::put('/profile', [UsuarioController::class, 'updateProfile']);
 
     // Ativos
+    Route::apiResource('ativos', AtivoController::class);
     Route::post('ativos/{id}/atribuir', [EmprestimoController::class, 'atribuir']);
     Route::post('ativos/{id}/devolver', [EmprestimoController::class, 'devolver']);
+    Route::post('ativos/{id}/emprestar', [EmprestimoController::class, 'emprestar']);
     Route::get('ativos/{id}/historico', [EmprestimoController::class, 'historico']);
 
     // Chamados

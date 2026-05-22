@@ -74,4 +74,21 @@ class Ativo extends Model
             default => 'secondary'
         };
     }
+
+    public function estaNaGarantia(): bool
+    {
+        if (!$this->garantiaAte) {
+            return false;
+        }
+
+        return now()->lessThanOrEqualTo($this->garantiaAte);
+    }
+
+    public function getIdadeEmDias(): ?int
+    {
+        if (!$this->data_aquisicao) {
+            return null;
+        }
+        return $this->data_aquisicao->diffInDays(now());
+    }
 }

@@ -3,6 +3,7 @@
 namespace App\Repositories;
 
 use App\Models\Ativo;
+use App\Models\Emprestimo;
 use App\Repositories\Contracts\AtivoRepositoryInterface;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -202,7 +203,7 @@ class AtivoRepository implements AtivoRepositoryInterface
     }
 
     /**
-     * Sele
+     * Seleciona os Ativos apagados com softdelete e funcionados
      */
 
     public function findWithTrashed(int $id): ?Ativo
@@ -210,5 +211,78 @@ class AtivoRepository implements AtivoRepositoryInterface
         return Ativo::withTrashed()
             ->with(['createdBy', 'emprestimos.usuario'])
             ->find($id);
+    }
+
+    public function updateSituacao(Ativo $ativo, string $situacao): bool
+    {
+        return $ativo->update(['situacao' => $situacao]);
+    }
+
+    /**
+     * Criar um novo empréstimo
+     */
+    public function createEmprestimo(array $data): Emprestimo
+    {
+        return Emprestimo::create($data);
+    }
+
+    /**
+     * Buscar empréstimo ativo de um ativo
+     */
+    public function findEmprestimoAtivo(int $ativoId): ?Emprestimo
+    {
+        return Emprestimo::where('ativo_id', $ativoId)
+            ->where('status', 'atribuido')
+            ->whereNull('data_devolucao')
+            ->first();
+    }
+
+    /**
+     * Atualizar empréstimo
+     */
+    public function updateEmprestimo(Emprestimo $emprestimo, array $data): bool
+    {
+        return $emprestimo->update($data);
+    }
+
+    /**
+     * Buscar empréstimos ativos de um usuário
+     */
+    public function getEmprestimosAtivosDoUsuario(int $usuarioId): Collection
+    {
+        return Emprestimo::where('usuario_id', $usuarioId)
+            ->whereIn('status', ['atribuido', 'atrasado'])
+            ->with('ativo')
+            ->get();
+    }
+
+    /**
+     * Buscar histórico de empréstimos de um ativo
+     */
+    public function getHistoricoEmprestimos(int $ativoId): Collection
+    {
+        return Emprestimo::where('ativo_id', $ativoId)
+            ->with('usuario')
+            ->orderBy('created_at', 'desc')
+            ->get();
+    }
+
+    /**
+     * Buscar empréstimos atrasados
+     */
+    public function getEmprestimosAtrasados(): Collection
+    {
+        return Emprestimo::where('status', 'atribuido')
+            ->whereNotNull('data_prevista_devolucao')
+            ->where('data_prevista_devolucao', '<', now()->toDateString())
+            ->get();
+    }
+
+    /**
+     * Atualizar status do empréstimo para atrasado
+     */
+    public function marcarEmprestimoComoAtrasado(Emprestimo $emprestimo): bool
+    {
+        return $emprestimo->update(['status' => 'atrasado']);
     }
 }

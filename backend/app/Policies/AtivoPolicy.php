@@ -23,8 +23,8 @@ class AtivoPolicy
      */
     public function view(User $user, Ativo $ativo): bool
     {
-        // Todos os usuários autenticados podem visualizar
-        return true;
+        // Todos os usuários menos os solicitantes podem visualizar
+        return in_array($user->perfil, ['admin', 'tecnico', 'estagiario']);
     }
 
     /**
@@ -65,7 +65,11 @@ class AtivoPolicy
      */
     public function emprestar(User $user, Ativo $ativo): bool
     {
-        // Admin, técnico e estagiário podem emprestar
+        // Se o ativo não está disponível, não pode emprestar
+        if ($ativo->situacao !== 'disponivel') {
+            return false;
+        }
+
         return in_array($user->perfil, ['admin', 'tecnico', 'estagiario']);
     }
 
@@ -74,6 +78,11 @@ class AtivoPolicy
      */
     public function devolver(User $user, Ativo $ativo): bool
     {
+        // Só pode devolver se estiver emprestado
+        if ($ativo->situacao !== 'emprestado') {
+            return false;
+        }
+
         return in_array($user->perfil, ['admin', 'tecnico', 'estagiario']);
     }
 }

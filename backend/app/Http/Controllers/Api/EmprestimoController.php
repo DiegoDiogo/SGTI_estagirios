@@ -3,12 +3,38 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Emprestimo\StoreEmprestimoRequest;
+use App\Http\Requests\Emprestimo\UpdateEmprestimoRequest;
+use App\Services\EmprestimoService;
 use Illuminate\Http\Request;
 
 class EmprestimoController extends Controller
 {
+    public function __construct(private EmprestimoService $emprestimoService) {}
+
+    public function index(Request $request) {}
+
     /**
-     * Emprestar ativo
+     * Mostrar um emprestimo específico
+     */
+    public function show(Request $request, int $id) {}
+
+    /**
+     * Criar novo emprestimo
+     */
+    public function store(StoreEmprestimoRequest $request) {}
+
+    /**
+     * Atualizar emprestimo
+     */
+    public function update(UpdateEmprestimoRequest $request, int $id) {}
+
+    /**
+     * Remover emprestimo (soft delete)
+     */
+    public function destroy(Request $request, int $id) {}
+    /**
+     * Emprestar emprestimo
      */
     public function emprestar(Request $request, int $id)
     {
@@ -27,7 +53,7 @@ class EmprestimoController extends Controller
     }
 
     /**
-     * Devolver ativo
+     * Devolver emprestimo
      */
     public function devolver(int $id)
     {
